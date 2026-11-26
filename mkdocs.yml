@@ -52,11 +52,12 @@ extra:
 
 plugins:
   # show last updated at bottom
-  # TODO: https://github.com/zensical/backlog/issues/18
-  # - git-revision-date-localized
+  - git-revision-date-localized
   # open external links in a new tab
-  # TODO: https://github.com/zensical/zensical/issues/447
-  # - open-in-new-tab
+  # https://squidfunk.github.io/mkdocs-material/plugins/privacy/#config.links_attr_map
+  - privacy:
+      links_attr_map:
+        target: _blank
   - search
 markdown_extensions:
   - admonition
