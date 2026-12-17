@@ -63,6 +63,7 @@ def apply_filters(root_notebooks: imf.Notebooks, config):
     """
     Apply the configured filter to the complete note tree.
     Filters are mutually exclusive and case sensitive!
+    Notebooks that become empty by the filtering are removed.
     """
     for notebook in root_notebooks:
         apply_filters(notebook.child_notebooks, config)
@@ -71,3 +72,7 @@ def apply_filters(root_notebooks: imf.Notebooks, config):
 
         for child_note in notebook.child_notes:
             select_tags(child_note, config)
+
+    # Filtering can leave empty notebooks behind. Remove them, so they
+    # aren't written as empty folders later.
+    root_notebooks[:] = [notebook for notebook in root_notebooks if not notebook.is_empty()]

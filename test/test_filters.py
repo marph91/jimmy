@@ -54,85 +54,90 @@ class Notes(Base):
     def test_exclude_single(self):
         self.config.exclude_notes = ["Nested note 2"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=3, tags=3))
+        self.assert_tree_stats(common.Stats(notebooks=3, notes=3, tags=3))
 
     def test_exclude_multiple(self):
         self.config.exclude_notes = ["Nested note 2", "root note 1"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=2, tags=2))
+        self.assert_tree_stats(common.Stats(notebooks=3, notes=2, tags=2))
 
     def test_include_single(self):
         self.config.include_notes = ["Nested note 2"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=1))
+        self.assert_tree_stats(common.Stats(notebooks=2, notes=1))
 
     def test_include_multiple(self):
         self.config.include_notes = ["Nested note 2", "root note 1"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=2, tags=1))
+        self.assert_tree_stats(common.Stats(notebooks=2, notes=2, tags=1))
 
     def test_exclude_single_by_tag(self):
         self.config.exclude_notes_with_tags = ["test tag 2"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=3, tags=1))
+        self.assert_tree_stats(common.Stats(notebooks=3, notes=3, tags=1))
 
     def test_exclude_multiple_by_tag(self):
         self.config.exclude_notes_with_tags = ["test tag 2", "test tag 1"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=2))
+        self.assert_tree_stats(common.Stats(notebooks=3, notes=2))
 
     def test_exclude_all_by_tag_wildcard(self):
         self.config.exclude_notes_with_tags = ["*"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=2))
+        self.assert_tree_stats(common.Stats(notebooks=3, notes=2))
 
     def test_include_single_by_tag(self):
         self.config.include_notes_with_tags = ["test tag 2"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=1, tags=2))
+        self.assert_tree_stats(common.Stats(notebooks=2, notes=1, tags=2))
 
     def test_include_multiple_by_tag(self):
         self.config.include_notes_with_tags = ["test tag 1", "test tag 2"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=2, tags=3))
+        self.assert_tree_stats(common.Stats(notebooks=2, notes=2, tags=3))
 
     def test_include_all_by_tag_wildcard(self):
         self.config.include_notes_with_tags = ["*"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=2, tags=3))
+        self.assert_tree_stats(common.Stats(notebooks=2, notes=2, tags=3))
+
+    def test_empty_notebooks_removed(self):
+        self.config.include_notes = ["nonexistent note"]
+        apply_filters(self.test_tree, self.config)
+        self.assert_tree_stats(common.Stats())
 
 
 class Tags(Base):
     def test_exclude_single(self):
         self.config.exclude_tags = ["test tag 1"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=4, tags=1))
+        self.assert_tree_stats(common.Stats(notebooks=3, notes=4, tags=1))
 
     def test_exclude_multiple(self):
         self.config.exclude_tags = ["test tag 1", "test tag 2"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=4, tags=0))
+        self.assert_tree_stats(common.Stats(notebooks=3, notes=4, tags=0))
 
     def test_exclude_all_wildcard(self):
         self.config.exclude_tags = ["*"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=4, tags=0))
+        self.assert_tree_stats(common.Stats(notebooks=3, notes=4, tags=0))
 
     def test_include_single(self):
         self.config.include_tags = ["test tag 1"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=4, tags=2))
+        self.assert_tree_stats(common.Stats(notebooks=3, notes=4, tags=2))
 
     def test_include_multiple(self):
         self.config.include_tags = ["test tag 1", "test tag 2"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=4, tags=3))
+        self.assert_tree_stats(common.Stats(notebooks=3, notes=4, tags=3))
 
     def test_include_all_wildcard(self):
         self.config.include_tags = ["test tag *"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=4, tags=3))
+        self.assert_tree_stats(common.Stats(notebooks=3, notes=4, tags=3))
 
         self.config.include_tags = ["*"]
         apply_filters(self.test_tree, self.config)
-        self.assert_tree_stats(common.Stats(notebooks=4, notes=4, tags=3))
+        self.assert_tree_stats(common.Stats(notebooks=3, notes=4, tags=3))
