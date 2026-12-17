@@ -135,7 +135,7 @@ def main():
     parser_cli.add_argument(
         "--stdout-log-level",
         default="INFO",
-        choices=logging._nameToLevel.keys(),  # pylint: disable=protected-access
+        choices=logging.getLevelNamesMapping().keys(),
         help="Create a log file next to the executable.",
     )
 

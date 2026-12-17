@@ -570,7 +570,7 @@ def iso_to_datetime(iso: str) -> dt.datetime:
     """
     # parse iso -> (convert to UTC) -> remove timezone
 
-    # Coinvert to UTC if needed.
+    # Convert to UTC if needed.
     # https://docs.python.org/3/library/datetime.html#determining-if-an-object-is-aware-or-naive
     datetime_object = dt.datetime.fromisoformat(iso)
     if datetime_object.tzinfo is None or datetime_object.tzinfo.utcoffset(datetime_object) is None:
