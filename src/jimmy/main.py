@@ -241,6 +241,16 @@ def run_conversion(config) -> tuple[common.Stats, int]:
         "Start parsing. This may take some time. "
         'The extended log can be enabled by "--stdout-log-level DEBUG".'
     )
+    try:
+        return _run_conversion(config)
+    finally:
+        # Remove all temporary folders, like extracted archives and
+        # intermediate resources. The writer copies everything to the
+        # output folder beforehand.
+        common.remove_temp_folders()
+
+
+def _run_conversion(config) -> tuple[common.Stats, int]:
     root_notebooks, errors = convert_all_inputs(config)
     stats = common.get_import_stats(root_notebooks)
 

@@ -10,10 +10,10 @@ import logging
 from pathlib import Path
 import random
 import re
+import shutil
 import string
 import tarfile
 import tempfile
-import time
 from urllib.parse import unquote
 import uuid
 import zipfile
@@ -475,11 +475,23 @@ def get_single_child_folder(parent_folder: Path) -> Path:
     return child_folders[0]
 
 
+# temporary folders that were created during the conversion
+_temp_folders: list[Path] = []
+
+
 def get_temp_folder() -> Path:
-    """Return a temporary folder."""
-    temp_folder = Path(tempfile.gettempdir()) / f"jimmy_{int(time.time() * 10**6)}"
-    temp_folder.mkdir(exist_ok=True)
+    """Return a temporary folder. It is removed again after the conversion finished."""
+    temp_folder = Path(tempfile.mkdtemp(prefix="jimmy_"))
+    _temp_folders.append(temp_folder)
     return temp_folder
+
+
+def remove_temp_folders():
+    """Remove all temporary folders that were created during the conversion."""
+    for temp_folder in _temp_folders:
+        shutil.rmtree(temp_folder, ignore_errors=True)
+        LOGGER.debug(f'Removed temporary folder: "{temp_folder}"')
+    _temp_folders.clear()
 
 
 def extract_gzip(input_: Path, temp_folder: Path | None = None) -> Path:
