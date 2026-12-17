@@ -105,8 +105,10 @@ warn_unused_ignores = true
 no_implicit_reexport = true
 strict_equality = true
 extra_checks = true
-# for python-markdown
-disable_error_code = "attr-defined"
+[[tool.mypy.overrides]]
+# dynamic attributes on the Markdown instance, set by the link extractor
+module = ["jimmy.md_lib.links"]
+disable_error_code = ["attr-defined"]
 [[tool.mypy.overrides]]
 module = [
     "anyblock_exporter",

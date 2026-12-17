@@ -96,7 +96,8 @@ class Converter(converter.BaseConverter):
         # TODO: Are internal links and nested folders supported by this format?
 
         # We can't check for "is_file()", since ".textbundle" is a folder.
-        if file_or_folder.suffix in self.accepted_extensions:
+        accepted_extensions = self.accepted_extensions or []
+        if file_or_folder.suffix in accepted_extensions:
             metadata = json.loads((self.root_path / "info.json").read_text(encoding="utf-8"))
             for file_ in sorted(self.root_path.iterdir()):
                 self.convert_note(file_, self.root_notebook, metadata)

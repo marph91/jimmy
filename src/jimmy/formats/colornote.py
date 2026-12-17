@@ -44,7 +44,7 @@ class Converter(converter.BaseConverter):
         decryptor = cipher.decryptor()
         plaintext_padded = decryptor.update(ciphertext) + decryptor.finalize()
 
-        unpadder = padding.PKCS7(cipher.algorithm.block_size).unpadder()
+        unpadder = padding.PKCS7(algorithms.AES128.block_size).unpadder()
         try:
             plaintext = unpadder.update(plaintext_padded) + unpadder.finalize()
             return plaintext

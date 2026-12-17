@@ -278,7 +278,7 @@ class JimmyApp(App):
         accepted_inputs = self.available_formats[format_]
 
         # file
-        accepted_extensions = accepted_inputs["accepted_extensions"]  # type: ignore[index]
+        accepted_extensions = accepted_inputs["accepted_extensions"]
         if accepted_extensions is None:
             file_dialog.disabled = True
         else:
@@ -293,7 +293,7 @@ class JimmyApp(App):
                 ),
             )
         # folder
-        folder_dialog.disabled = not accepted_inputs["accept_folder"]  # type: ignore[index]
+        folder_dialog.disabled = not accepted_inputs["accept_folder"]
 
     def add_input(self, selected_input: Path | None):
         if selected_input is not None:
@@ -303,7 +303,7 @@ class JimmyApp(App):
     def select_output_folder(self, selected_output_folder: Path | None):
         if selected_output_folder is not None:
             self.output_folder = selected_output_folder
-            self.query_one("#output_folder").update(str(selected_output_folder))
+            self.query_one("#output_folder", Label).update(str(selected_output_folder))
 
     def on_worker_state_changed(self, event: Worker.StateChanged):
         if event.state == WorkerState.SUCCESS:
@@ -318,8 +318,9 @@ class JimmyApp(App):
     def on_button_pressed(self, event: Button.Pressed):
         match event.button.id:
             case "remove_input":
-                assert event.button.parent is not None  # for mypy
-                event.button.parent.remove()
+                parent = event.button.parent
+                assert isinstance(parent, Widget)  # for mypy
+                parent.remove()
             case "select_input_file":
                 self.push_screen(
                     FileOpen(title="Select Output File", filters=self.file_dialog_extensions),
@@ -347,7 +348,7 @@ class JimmyApp(App):
                 config = jimmy.common.Config(
                     "tui",
                     inputs,
-                    self.query_one("#select_format").selection,
+                    self.query_one("#select_format", Select).selection,
                     output_folder=self.output_folder,
                 )
 
@@ -360,7 +361,7 @@ class JimmyApp(App):
 
     def _action_copy_log(self):
         """Copy log to clipboard."""
-        log_text = self.query_one("#logging_console").get_log()
+        log_text = self.query_one("#logging_console", LoggingConsole).get_log()
         self.copy_to_clipboard(log_text)
 
     def _action_save_log(self):
@@ -368,7 +369,7 @@ class JimmyApp(App):
 
         def save_log_to_file(log_file: Path | None):
             if log_file is not None:
-                log_file.write_text(self.query_one("#logging_console").get_log())
+                log_file.write_text(self.query_one("#logging_console", LoggingConsole).get_log())
 
         now = datetime.datetime.now(datetime.UTC).strftime("%Y%m%dT%H%M%SZ")
         self.push_screen(

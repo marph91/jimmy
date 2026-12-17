@@ -1,13 +1,22 @@
 """Contains global variables."""
 
 import json
+from typing import TypedDict
 
 # current version of jimmy
 VERSION = "1.1.31"
 
+
+class FormatDefinition(TypedDict):
+    """Definition of a single format in the registry."""
+
+    accepted_extensions: list[str] | None
+    accept_folder: bool
+
+
 # all available formats and their allowed inputs
 # use a registry to avoid importing all (including many unneeded) modules
-FORMAT_REGISTRY = {
+FORMAT_REGISTRY: dict[str | None, FormatDefinition] = {
     None: {"accepted_extensions": ["*"], "accept_folder": True},  # default format
     "affine": {"accepted_extensions": [".affine"], "accept_folder": False},
     "anki": {"accepted_extensions": [".apkg"], "accept_folder": False},

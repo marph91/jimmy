@@ -44,7 +44,7 @@ def decrypt(base64_data: str, password: bytes) -> str | None:
     cipher = Cipher(algorithms.AES128(key), modes.CBC(iv))
     decryptor = cipher.decryptor()
     plaintext_padded = decryptor.update(ciphertext) + decryptor.finalize()
-    unpadder = padding.PKCS7(cipher.algorithm.block_size).unpadder()
+    unpadder = padding.PKCS7(algorithms.AES128.block_size).unpadder()
     plaintext = unpadder.update(plaintext_padded) + unpadder.finalize()
     return plaintext.decode("utf-8")
 

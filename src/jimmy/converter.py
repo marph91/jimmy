@@ -20,9 +20,9 @@ class BaseConverter(abc.ABC):
     def __init__(self, config: common.Config, *_args, **_kwargs):
         self._config = config
 
-        accepted_inputs = jimmy.variables.FORMAT_REGISTRY.get(config.format)
-        self.accepted_extensions = accepted_inputs["accepted_extensions"]  # type: ignore[index]
-        self.accept_folder = accepted_inputs["accept_folder"]  # type: ignore[index]
+        accepted_inputs = jimmy.variables.FORMAT_REGISTRY[config.format]
+        self.accepted_extensions = accepted_inputs["accepted_extensions"]
+        self.accept_folder = accepted_inputs["accept_folder"]
 
         self.logger = logging.getLogger("jimmy")
         self.format = "Jimmy" if config.format is None else config.format
@@ -291,9 +291,10 @@ class DefaultConverter(BaseConverter):
                             if value is not None:
                                 setattr(note_imf, key, value)
                         case "tags":
-                            note_imf.tags.extend(
-                                [imf.Tag(tag) for tag in value if value is not None]
-                            )
+                            if isinstance(value, list):
+                                note_imf.tags.extend(
+                                    [imf.Tag(tag) for tag in value if tag is not None]
+                                )
                         case _:
                             note_imf.custom_metadata[key] = value
             case "pdf":

@@ -3,6 +3,7 @@
 import datetime
 import email
 import email.policy
+import email.utils
 import logging
 from pathlib import Path
 
@@ -90,6 +91,8 @@ def eml_to_note(file_: Path, attachment_folder: Path) -> imf.Note:
 
     # parse date
     def parsedate(date_str: str | None) -> datetime.datetime | None:
+        if date_str is None:
+            return None
         try:
             return email.utils.parsedate_to_datetime(date_str)
         except ValueError:
