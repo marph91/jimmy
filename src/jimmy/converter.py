@@ -83,9 +83,20 @@ class BaseConverter(abc.ABC):
             index_suffix = "" if len(files_or_folders) == 1 else f" {input_index}"
             output_folder = self.output_folder.with_name(self.output_folder.name + index_suffix)
             self.root_notebook = imf.Notebook(output_folder.name, path=output_folder)
-            self.root_path = self.prepare_input(file_or_folder)
-            self.convert(file_or_folder)
-            self.apply_postprocessing(self.root_notebook)
+            try:
+                self.root_path = self.prepare_input(file_or_folder)
+                self.convert(file_or_folder)
+                self.apply_postprocessing(self.root_notebook)
+            except Exception as exc:  # pylint: disable=broad-except
+                # Contain the error, so a single malformed input doesn't
+                # crash the conversion of the remaining inputs.
+                self.logger.error(
+                    f'Failed to convert input "{file_or_folder.name}". '
+                    'Enable the extended log by "--stdout-log-level DEBUG" for more details.'
+                )
+                self.logger.debug(exc, exc_info=True)
+                errors += 1
+                continue
             notebooks.append(self.root_notebook)
         return notebooks, errors
 

@@ -469,9 +469,30 @@ def get_import_stats(parents: list, stats: Stats | None = None) -> Stats:
 
 
 def get_single_child_folder(parent_folder: Path) -> Path:
-    """If there is only a single subfolder, return it."""
+    """
+    If there is only a single subfolder, return it.
+
+    >>> parent = get_temp_folder()
+    >>> (parent / "child").mkdir()
+    >>> get_single_child_folder(parent).name
+    'child'
+    >>> (parent / "child2").mkdir()
+    >>> get_single_child_folder(parent)
+    Traceback (most recent call last):
+    ...
+    ValueError: Expected exactly one subfolder in ... found 2.
+    >>> empty_parent = get_temp_folder()
+    >>> get_single_child_folder(empty_parent)
+    Traceback (most recent call last):
+    ...
+    ValueError: Expected exactly one subfolder in ... found 0.
+    >>> remove_temp_folders()
+    """
     child_folders = [f for f in parent_folder.iterdir() if f.is_dir()]
-    assert len(child_folders) == 1
+    if len(child_folders) != 1:
+        raise ValueError(
+            f'Expected exactly one subfolder in "{parent_folder}", found {len(child_folders)}.'
+        )
     return child_folders[0]
 
 
