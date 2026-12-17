@@ -202,16 +202,17 @@ class FilesystemWriter:
 
         note.body += "\n".join(unlinked_resources)
 
-    def write_resource(self, resource: imf.Resource):
+    def write_resource(self, resource: imf.Resource) -> bool:
+        """Write a resource to the filesystem. Return True on success."""
         # Resolve the source file path to avoid accessing deleted folders, like
         # "deleted_folder/../image.png".
         source_file = resource.filename.resolve()
         if not source_file.exists():
             LOGGER.warning(f'Resource "{source_file}" does not exist.')
-            return
+            return False
         if resource.path is None:
             LOGGER.warning(f'Could not determine path for resource "{source_file}".')
-            return
+            return False
 
         resource.path = common.get_unique_path(resource.path, source_file)
         # TODO: done for each resource in each note
@@ -219,6 +220,7 @@ class FilesystemWriter:
         # Copy only the file content to avoid permission issues, like
         # https://github.com/marph91/jimmy/issues/59#issuecomment-3481986717
         shutil.copyfile(source_file, resource.path)
+        return True
 
     def update_note_links(self, note: imf.Note, note_link: imf.NoteLink):
         """Replace the original ID of notes with their path in the filesystem."""
@@ -282,11 +284,12 @@ class FilesystemWriter:
         for resource in dict.fromkeys(note.resources):
             # Write resources first before updating the links, since the path
             # can change in case of duplication.
-            self.write_resource(resource)
+            resource_written = self.write_resource(resource)
             success = self.update_resource_links(note, resource)
             if not success:
                 unlinked_resources.append(resource)
-            self.stats.resources += 1
+            if resource_written:
+                self.stats.resources += 1  # update stats only after successful write
         # append unlinked resources
         if unlinked_resources:
             self.append_resource_links(note, unlinked_resources)
