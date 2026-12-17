@@ -21,7 +21,6 @@ jobs:
       contents: write
     env:
       RUNNER_MACHINE: ${{ matrix.os }}  # TODO: Is there a built-in env variable?
-      PYTHONPATH: jimmy
     strategy:
       fail-fast: false
       matrix:

@@ -29,5 +29,4 @@ jobs:
       - name: Run tests
         env:
           JIMMY_TEST_PASSWORD: ${{ secrets.JIMMY_TEST_PASSWORD }}
-          PYTHONPATH: jimmy
         run: uv run pytest --capture=no --numprocesses=auto
