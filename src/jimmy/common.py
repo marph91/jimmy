@@ -388,7 +388,11 @@ def get_best_match(title: str, note_id_title_map: dict) -> str | None:
     >>> get_best_match("b", {"a": "a", "b": "b", "c": "c"})
     'b'
     >>> get_best_match("d", {"a": "a", "b": "b", "c": "c"})
+    >>> get_best_match("d", {})
     """
+
+    if not note_id_title_map:
+        return None
 
     # try to map by title similarity
     match_ratios = [
