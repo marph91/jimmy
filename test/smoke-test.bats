@@ -25,6 +25,11 @@ setup() {
 }
 
 teardown() {
+  # skip the output folder check for selected tests
+  if [[ "$BATS_TEST_DESCRIPTION" == "help" ]]; then
+    return 0
+  fi
+
   if [ -d "$TEST_OUTPUT_FOLDER" ]; then
     ls -lhR "$TEST_OUTPUT_FOLDER"
   else
@@ -37,6 +42,10 @@ teardown_file() {
 }
 
 # tests
+
+@test "help" {
+  run $JIMMY_EXE --help
+}
 
 @test "non-existing folder" {
   # shellcheck disable=SC2086
