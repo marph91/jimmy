@@ -50,6 +50,17 @@ def relative_path(path: str | Path | None) -> Path | None:
     return path_to_check
 
 
+def iso_date(value: str) -> datetime.date:
+    """Parse a date in YYYY-MM-DD format."""
+    try:
+        date = datetime.date.fromisoformat(value)
+        if date.isoformat() == value:
+            return date
+    except ValueError:
+        pass
+    raise argparse.ArgumentTypeError("Please specify a date in YYYY-MM-DD format.")
+
+
 def main():
     # Resolve issues with multiprocessing and pyinstaller in the smoke tests.
     # See https://github.com/pyinstaller/pyinstaller/issues/4865.
@@ -142,6 +153,12 @@ def main():
     filters = parser_cli.add_mutually_exclusive_group()
     filters.add_argument("--exclude-notes", nargs="+", help="Exclude notes by title.")
     filters.add_argument("--include-notes", nargs="+", help="Include notes by title.")
+    filters.add_argument(
+        "--exclude-notes-older-than",
+        type=iso_date,
+        metavar="YYYY-MM-DD",
+        help="Exclude notes created before this date. Keep notes without a creation date.",
+    )
     filters.add_argument("--exclude-notes-with-tags", nargs="+", help="Exclude notes with tag.")
     filters.add_argument("--include-notes-with-tags", nargs="+", help="Include notes with tag.")
     filters.add_argument("--exclude-tags", nargs="+", help="Exclude tags.")

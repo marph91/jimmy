@@ -35,6 +35,10 @@ def select_notes(notebook: imf.Notebook, config):
                 for tag_title in tags
             ):
                 selected_child_notes.append(child_note)
+        elif (cutoff := getattr(config, "exclude_notes_older_than", None)) is not None:
+            created = child_note.created
+            if created is None or created.date() >= cutoff:
+                selected_child_notes.append(child_note)
         else:
             selected_child_notes.append(child_note)
 

@@ -1,6 +1,13 @@
 import copy
+import datetime as dt
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 from types import SimpleNamespace
 import unittest
+import zipfile
 
 from jimmy import common, intermediate_format as imf
 from jimmy.filters import apply_filters
@@ -141,3 +148,71 @@ class Tags(Base):
         self.config.include_tags = ["*"]
         apply_filters(self.test_tree, self.config)
         self.assert_tree_stats(common.Stats(notebooks=3, notes=4, tags=3))
+
+
+class CreationDateCLI(unittest.TestCase):
+    def setUp(self):
+        self.directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.input = self.directory / "notes.zip"
+        self.output = self.directory / "output"
+        edited = dt.datetime(2026, 6, 3, tzinfo=dt.UTC)
+        with zipfile.ZipFile(self.input, "w") as export:
+            for title, day in (("Old", 1), ("Boundary", 2), ("New", 3), ("Undated", None)):
+                note = {
+                    "title": title,
+                    "textContent": "Synthetic note",
+                    "userEditedTimestampUsec": int(edited.timestamp()) * 10**6,
+                }
+                if day is not None:
+                    created = dt.datetime(2026, 6, day, tzinfo=dt.UTC)
+                    note["createdTimestampUsec"] = int(created.timestamp()) * 10**6
+                export.writestr(f"{title}.json", json.dumps(note))
+
+    def convert(self, *options):
+        return subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "jimmy.jimmy_cli",
+                "cli",
+                str(self.input),
+                "--format",
+                "google_keep",
+                "--output-folder",
+                str(self.output),
+                *options,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=30,
+        )
+
+    def note_titles(self):
+        return {path.stem for path in self.output.rglob("*.md")}
+
+    def test_exclude_older_notes(self):
+        result = self.convert("--exclude-notes-older-than", "2026-06-02")
+        self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+        self.assertEqual(self.note_titles(), {"Boundary", "New", "Undated"})
+
+    def test_without_date_filter(self):
+        result = self.convert()
+        self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+        self.assertEqual(self.note_titles(), {"Old", "Boundary", "New", "Undated"})
+
+    def test_reject_invalid_dates(self):
+        for date in ("2026-02-30", "20260602", "2026-W23-2", "2026-6-2"):
+            with self.subTest(date=date):
+                result = self.convert("--exclude-notes-older-than", date)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("Please specify a date in YYYY-MM-DD format.", result.stderr)
+                self.assertFalse(self.output.exists())
+
+    def test_date_filter_is_mutually_exclusive(self):
+        for option in ("--include-notes", "--exclude-tags"):
+            with self.subTest(option=option):
+                result = self.convert("--exclude-notes-older-than", "2026-06-02", option, "*")
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("not allowed with argument", result.stderr)
+                self.assertFalse(self.output.exists())

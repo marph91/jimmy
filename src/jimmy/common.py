@@ -45,6 +45,7 @@ class Config:
     print_tree: bool = False
     # filter
     exclude_notes: list[str] | None = None
+    exclude_notes_older_than: dt.date | None = None
     exclude_notes_with_tags: list[str] | None = None
     exclude_tags: list[str] | None = None
     include_notes: list[str] | None = None
