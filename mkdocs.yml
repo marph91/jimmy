@@ -85,7 +85,7 @@ nav:
   - Formats:
     - Default Conversion: formats/default.md
     - Anki: formats/anki.md
-    - Anytype: formats/anytype.md
+    # - Anytype: formats/anytype.md
     - Bear: formats/bear.md
     - Cacher: formats/cacher.md
     - CherryTree: formats/cherrytree.md

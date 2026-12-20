@@ -20,7 +20,6 @@ FORMAT_REGISTRY: dict[str | None, FormatDefinition] = {
     None: {"accepted_extensions": ["*"], "accept_folder": True},  # default format
     "affine": {"accepted_extensions": [".affine"], "accept_folder": False},
     "anki": {"accepted_extensions": [".apkg"], "accept_folder": False},
-    "anytype": {"accepted_extensions": [".zip"], "accept_folder": True},
     "bear": {"accepted_extensions": [".bear2bk"], "accept_folder": False},
     "cacher": {"accepted_extensions": [".json"], "accept_folder": False},
     "cherrytree": {"accepted_extensions": [".ctd"], "accept_folder": True},

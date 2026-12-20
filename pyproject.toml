@@ -34,7 +34,6 @@ classifiers = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "anyblock-exporter @ git+https://github.com/jfcostello/AnyBlock-To-Markdown.git@af1d744",
     "beautifulsoup4==4.15.0",
     "cryptography==51.0.1",
     "markdown==3.11.4",

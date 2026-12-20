@@ -5,11 +5,10 @@ import os
 from pathlib import Path
 import platform
 
-from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+from PyInstaller.utils.hooks import collect_submodules
 
 # pypandoc: https://github.com/orgs/pyinstaller/discussions/8387
 datas = []
-datas += collect_data_files("anyblock_exporter")
 datas += [("bin", "bin")]  # pandoc and one2html
 
 

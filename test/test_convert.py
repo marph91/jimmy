@@ -148,8 +148,6 @@ class EndToEnd(unittest.TestCase):
             [["anki/test_1/MEILLEUR_DECK_ANGLAIS_3000.apkg"]],
             [["anki/test_2/Ukrainian_Prepositions_pictsaudio_ENG-UA__UA-ENG.apkg"]],
             [["anki/test_3/Hebrew_Alphabet_with_vowels.apkg"]],
-            [["anytype/test_1/Anytype.20241112.175339.64"]],
-            [["anytype/test_2/Anytype.20241113.215524.09.zip"]],
             [["bear/test_1_frontmatter/backup.bear2bk"]],
             [["bear/test_2/backup-2.bear2bk"]],
             [["bear/test_3/Bear Notes 2025-05-28 at 19.06.bear2bk"]],
