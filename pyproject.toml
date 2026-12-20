@@ -20,6 +20,9 @@ classifiers = [
     "Intended Audience :: End Users/Desktop",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
     "Topic :: Communications :: Email",
     "Topic :: Documentation",
@@ -29,7 +32,7 @@ classifiers = [
     "Topic :: Text Processing :: Markup :: HTML",
     "Topic :: Text Processing :: Markup :: reStructuredText",
 ]
-requires-python = "==3.15.*"
+requires-python = ">=3.12"
 dependencies = [
     "anyblock-exporter @ git+https://github.com/jfcostello/AnyBlock-To-Markdown.git@af1d744",
     "beautifulsoup4==4.15.0",
@@ -90,6 +93,7 @@ docs = [
 
 [tool.mypy]
 # almost like strict, but leave out some too strict checks
+python_version = "3.12"  # lowest supported version
 warn_unused_configs = true
 # disallow_any_generics = true
 disallow_subclassing_any = true
@@ -125,6 +129,7 @@ module = ["sigexport.*"]
 follow_untyped_imports = true
 
 [tool.pylint]
+py-version = "3.12"  # lowest supported version
 disable = [
     # f-strings are convenient. Don't care about the performance (yet).
     "logging-fstring-interpolation",

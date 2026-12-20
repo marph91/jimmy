@@ -33,7 +33,7 @@ class Converter(converter.BaseConverter):
                         link.text,
                     )
                 )
-            elif (self.root_path / link.url).is_file():
+            elif common.is_file_no_raise(self.root_path / link.url):
                 # resource
                 resources.append(imf.Resource(self.root_path / link.url, str(link), link.text))
         return resources, note_links

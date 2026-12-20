@@ -227,6 +227,24 @@ def try_other_suffixes(original_path: Path) -> Path | None:
     return None
 
 
+def is_file_no_raise(path: Path) -> bool:
+    """
+    Like "Path.is_file()", but return False on invalid paths.
+
+    >>> is_file_no_raise(Path(__file__))
+    True
+    >>> is_file_no_raise(Path("non/existing/path"))
+    False
+    """
+    # "Path.is_file()" swallows all errors since Python 3.13. Emulate that
+    # behavior for older versions, e.g. for links from note content that
+    # are too long to be valid paths.
+    try:
+        return path.is_file()
+    except (OSError, ValueError):
+        return False
+
+
 def write_base64(path: Path, base64_str: str) -> Path:
     """Write a base64 encoded string to a file."""
     content = base64.b64decode(base64_str)
@@ -250,7 +268,7 @@ def guess_suffix(file_: Path) -> str:
         if guessed_suffix == ".jfif":
             guessed_suffix = ".jpg"
         return guessed_suffix
-    except FileNotFoundError, IsADirectoryError, puremagic.main.PureError, ValueError:
+    except (FileNotFoundError, IsADirectoryError, puremagic.main.PureError, ValueError):
         return ""
 
 
@@ -274,7 +292,7 @@ def is_image(file_: Path) -> bool:
         return True
     try:
         return puremagic.from_file(file_, mime=True).startswith("image/")
-    except FileNotFoundError, IsADirectoryError, puremagic.main.PureError, ValueError:
+    except (FileNotFoundError, IsADirectoryError, puremagic.main.PureError, ValueError):
         return False
 
 
