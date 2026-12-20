@@ -1,5 +1,7 @@
 """Helper functions for Markdown links."""
 
+from __future__ import annotations
+
 import dataclasses
 import re
 import xml.etree.ElementTree as ET

@@ -38,7 +38,7 @@ class Converter(converter.BaseConverter):
                 section = Path(urlparse(link_url).path).stem
                 page = link.fragment.split("&")[0]
                 note_links.append(imf.NoteLink(str(link), f"{section}/{page}", link.text))
-            elif (file_path := note_path.parent / link_url).is_file():
+            elif common.is_file_no_raise(file_path := note_path.parent / link_url):
                 if file_path.suffix != ".html":
                     # resource
                     resources.append(imf.Resource(file_path, str(link), link.text))

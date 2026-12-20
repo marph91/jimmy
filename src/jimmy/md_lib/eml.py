@@ -18,7 +18,7 @@ def decode_payload(part) -> str:
     charset = part.get_content_charset("utf-8")
     try:
         return content.decode(charset)
-    except LookupError, UnicodeDecodeError:
+    except (LookupError, UnicodeDecodeError):
         # last resort: just decode as utf-8
         return content.decode("utf-8", errors="ignore")
 

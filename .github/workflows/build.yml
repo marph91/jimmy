@@ -45,9 +45,9 @@ jobs:
           fetch-depth: 0
           submodules: true
       - name: Install the latest version of uv
-        uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
+        uses: astral-sh/setup-uv@v6
         with:
-          python-version: "3.15.0"
+          python-version: "3.14"
       - name: Install dependencies
         # install only the really required modules before the pyinstaller build
         run: |

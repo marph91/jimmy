@@ -8,7 +8,8 @@ Jimmy converts notes from ~50 note apps and document formats into Markdown (+ fr
 The output is importable into Joplin, Obsidian, and similar apps. Two interfaces:
 CLI (`jimmy cli`, full features) and TUI (`jimmy tui`, Textual-based, beta).
 
-- Python **3.15** (pinned via `.python-version` and `requires-python = "==3.15.*"`)
+- Python **3.12–3.15** (lowest supported version pinned via `.python-version` and
+  `requires-python = ">=3.12"`; CI tests the full range)
 - Package manager: **uv** (lockfile `uv.lock`), build backend: hatchling
 - License: GPL-3.0
 - Main docs: `readme.md`, `docs/contributing/contributing.md`
