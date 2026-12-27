@@ -5,6 +5,7 @@ import io
 import json
 from pathlib import Path
 import struct
+import zlib
 
 from cryptography.hazmat.primitives import padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -21,6 +22,7 @@ class Converter(converter.BaseConverter):
         self.calendar_notebook = imf.Notebook("Calendar")
         self.archive_notebook = imf.Notebook("Archive")
         self.trash_notebook = imf.Notebook("Trash")
+        self.version_major = 0
 
     def parse_metadata(self, ciphertext: bytes):
         # TODO: Is the reverse-engineered data correct?
@@ -29,6 +31,7 @@ class Converter(converter.BaseConverter):
         # if (keyword := ciphertext[:8].decode("utf-16")) != "NOTE":
         #     self.logger.debug(f'Expected keyword "NOTE", got "{keyword}".')
         major, minor, timestamp, note_count = struct.unpack(">LLQL", ciphertext[8:])
+        self.version_major = major
         date = common.timestamp_to_datetime(timestamp / 1000).strftime("%Y-%m-%d %H:%M:%S")
         self.logger.info(
             f"Metadata: {note_count} notes exported at {date} with version {major}.{minor}"
@@ -38,7 +41,10 @@ class Converter(converter.BaseConverter):
         # decrypting is based on:
         # https://github.com/olejorgenb/ColorNote-backup-decryptor/blob/61e105d6f13b2cd22b5141b6334bb098617665e1/src/ColorNoteBackupDecrypt.java
         key = hashlib.md5(password + salt).digest()
-        iv = hashlib.md5(key + password + salt).digest()
+
+        # until v8: iv derived from password
+        # v9: iv = 0
+        iv = bytes(16) if self.version_major >= 9 else hashlib.md5(key + password + salt).digest()
 
         cipher = Cipher(algorithms.AES128(key), modes.CBC(iv))
         decryptor = cipher.decryptor()
@@ -47,11 +53,16 @@ class Converter(converter.BaseConverter):
         unpadder = padding.PKCS7(algorithms.AES128.block_size).unpadder()
         try:
             plaintext = unpadder.update(plaintext_padded) + unpadder.finalize()
-            return plaintext
         except ValueError as exc:
             self.logger.error("Decrypting failed. Wrong password?")
             self.logger.debug(exc, exc_info=True)
             return None
+
+        # ColorNote v9 stores the plaintext as a zlib stream (RFC 1950).
+        if self.version_major >= 9:
+            plaintext = zlib.decompress(plaintext)
+
+        return plaintext
 
     def handle_links(self, body: str) -> imf.NoteLinks:
         # only internal links

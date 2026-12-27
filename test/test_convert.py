@@ -161,9 +161,14 @@ class EndToEnd(unittest.TestCase):
             [["cherrytree/test_7/ZZZZZZ--table_test.ctd"]],
             [["clipto/test_1_frontmatter/clipto_backup_240401_105154.json"]],
             [["clipto/test_2/clipto_backup_260222_110537.json"]],
+            # backup v7.1, password 1234
             [["colornote/test_1_frontmatter/colornote-20241014.backup"]],
+            # with calendar
             [["colornote/test_4/colornote-20260615.backup"]],
+            # japanese chars
             [["colornote/test_5/colornote-20260725.backup"]],
+            # backup v9.1, colornote 4.9.4
+            [["colornote/test_6/colornote-20261227.backup"]],
             [["day_one/test_1_frontmatter/Day.One.zip"]],
             [["day_one/test_2/dayone-to-obsidian.zip"]],
             [["day_one/test_3/Export-Tagebuch.zip"]],
