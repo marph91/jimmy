@@ -4,7 +4,7 @@ import json
 from typing import TypedDict
 
 # current version of jimmy
-VERSION = "1.1.33"
+VERSION = "1.1.34"
 
 
 class FormatDefinition(TypedDict):
