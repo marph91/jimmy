@@ -168,7 +168,13 @@ class Converter(converter.BaseConverter):
             # chunk length bytes: json data
             chunk_length = struct.unpack(">L", chunk_length_bytes)[0]
             chunk_bytes = plaintext_stream.read(chunk_length)
-            note_json = json.loads(chunk_bytes.decode("utf-8"))
+            try:
+                note_json = json.loads(chunk_bytes.decode("utf-8"))
+            except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+                offset = plaintext_stream.tell() - 4 - chunk_length
+                self.logger.warning(f"Skipping invalid JSON chunk at offset {offset}.")
+                self.logger.debug(exc, exc_info=True)
+                continue
 
             self.convert_note(note_json)
 
